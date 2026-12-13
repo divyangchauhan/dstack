@@ -1,54 +1,63 @@
-# Agent skills
+# dstack
 
-Reusable agent skills maintained by Divyang Chauhan. Each skill has its own folder under `skills/` and a `SKILL.md` entrypoint.
+Agent skills for T3 Code. Each skill lives in its own folder under [skills](skills).
 
-## Available skills
+## Skills
 
-| Skill | Purpose |
-| --- | --- |
-| [ui-improvement-council](skills/ui-improvement-council/SKILL.md) | Review and improve any UI using eight fixed categories. Defaults to three rounds and available reviewers, with an honest self-review fallback. |
+| Skill | Say | What it does |
+| --- | --- | --- |
+| [council](skills/council/SKILL.md) | "Council, review this diff." | Gets independent reviews, checks findings against the code, and reports where reviewers disagree. |
 
-## Use in any agent chat
+## Install
 
-Attach or paste [SKILL.md](skills/ui-improvement-council/SKILL.md), or ask the agent to read its raw URL if it has web access:
+If you already have a skill named `council`, check it before copying.
+For Codex on Windows, run this in PowerShell.
 
-```text
-Read and follow:
-https://raw.githubusercontent.com/divyangchauhan/agent-skills/main/skills/ui-improvement-council/SKILL.md
-
-Apply this workflow to the application in this project for three rounds. Use the reviewers and tools available in this environment. If delegation is unavailable, use clearly labeled self-review. Preserve the eight rubric categories. Implement changes where you have editing access and report verification limits honestly.
+```powershell
+git clone https://github.com/divyangchauhan/dstack.git
+New-Item -ItemType Directory -Force "$HOME/.codex/skills" | Out-Null
+Copy-Item -Recurse -Path ./dstack/skills/* -Destination "$HOME/.codex/skills/"
 ```
 
-The skill needs no particular provider, model, operating system, terminal, browser tool, or Git workflow. It can work with source code, a running UI, editable design artifacts, or supplied screenshots. A chat without editing or runtime access can provide reviews and proposed revisions, but cannot complete verified implementation rounds on its own.
+For macOS or Linux, use the shell commands below.
 
-To override the count or scope, append instructions such as:
-
-```text
-Use 20 rounds instead of three. The target is Shruti. Cover the whole app, including dictation, foreground insertion, the floating microphone bar, Settings, shortcut capture, and tray controls. Protect my real data and settings.
+```sh
+git clone https://github.com/divyangchauhan/dstack.git
+mkdir -p ~/.codex/skills
+cp -R dstack/skills/* ~/.codex/skills/
 ```
 
-## Optional preferred council
+For Claude Code, use `~/.claude/skills` as the destination. Start a new
+session after installing.
 
-When the environment supports these subscriptions and model names, you can request:
+## Choose your council
+
+By default, Codex runs GPT-6.3 Astra and GPT-6.1 Sol. Antigravity runs
+Gemini 4 Neon, Claude Opus 5.5 and Claude Sonnet 5.5.
 
 ```text
-Prefer Antigravity Neon, Opus 5.5, and Sonnet, plus OpenAI GPT-6.1 Sol and GPT-6 Astra. Resolve their actual identifiers using the available host tools. If unavailable, use available reviewers and disclose the change. Do not enable paid services or change billing.
+$council Review this branch against main. Report findings only.
+$council Use Sol and Neon to check the migration plan for data loss.
+$council Use Astra, Opus and Sonnet. Fix confirmed bugs and run a second review.
 ```
 
-For a strict council, replace the fallback sentence with: "If a requested reviewer is unavailable, ask me before substituting." These model names are preferences, not portable dependencies or a guarantee of availability.
+To keep a smaller council for one project, add a line like
+`Use Sol and Opus for council reviews.` to its `AGENTS.md` or `CLAUDE.md`.
+Names in a request override the project list.
 
-## Install as a skill
-
-Copy `skills/ui-improvement-council` into the skill directory supported by your agent. For Codex, this is usually `~/.codex/skills/`. Where supported, invoke `$ui-improvement-council`. If your host does not support skills, attach or paste `SKILL.md` as ordinary instructions.
-
-## Validation
-
-See the [UI council execution trials](validation/ui-improvement-council.md) for tested behaviors, the correction they exposed, and remaining limits.
+The host needs to launch the selected models through their listed providers.
+T3 Code uses `orchestrator_capabilities` and `delegate_task` for this.
+If a member is unavailable, the skill asks you how to proceed before it
+starts the review.
 
 ## Add a skill
 
-Create `skills/<skill-name>/SKILL.md` with `name` and `description` YAML frontmatter. Add supporting files only when needed and link them from the entrypoint. Add the skill to the table above.
+Create `skills/<name>/SKILL.md` with `name` and `description` in YAML
+frontmatter. Keep any scripts or references in that folder and add a row
+to the skills table above.
 
-## Attribution
+## Credits
 
-The council skill preserves categories from an earlier user-supplied prompt attributed to a Theo Browne video. Its provenance note distinguishes the recovered prompt from independently verified video content. This is not an official Theo Browne skill.
+I adapted [council](https://github.com/t3dotgg/tstack/blob/1b7c50ecfdd85154180fa0282a75a7f635ea451e/skills/council/SKILL.md)
+from Theo Browne's [tstack](https://github.com/t3dotgg/tstack) under the
+[MIT license](LICENSE).
