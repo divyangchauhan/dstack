@@ -7,10 +7,13 @@ Agent skills for T3 Code. Each skill lives in its own folder under [skills](skil
 | Skill | Say | What it does |
 | --- | --- | --- |
 | [council](skills/council/SKILL.md) | "Council, review this diff." | Gets independent reviews, checks findings against the code, and reports where reviewers disagree. |
+| [ui-council](skills/ui-council/SKILL.md) | "UI council, improve the settings screen." | Reviews screenshots against eight criteria, fixes UI issues and checks the revised workflows. |
+
+`ui-council` uses `council` to select and launch reviewers. Install both skills together.
 
 ## Install
 
-If you already have a skill named `council`, check it before copying.
+If you already have a skill named `council` or `ui-council`, check it before copying.
 For Codex on Windows, run this in PowerShell.
 
 ```powershell
