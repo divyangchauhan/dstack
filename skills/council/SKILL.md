@@ -1,49 +1,32 @@
 ---
 name: council
-description: Run independent reviews or gather feedback when the user asks for a council. Use the five default models or the members they name.
+description: Trigger this if the user says 'council'.
 ---
 
 # Council
 
-## Choose the reviewers
+Before an audit, address outstanding PR comments, fix known issues, and run
+relevant checks. Give council the updated implementation; do not defer known
+fixes until reviews return. If the user wants to discard the implementation
+and explore new ideas, skip fixes to code being replaced.
 
-Use the members named in the request, then project preferences in `AGENTS.md`
-or `CLAUDE.md` if the request leaves the choice open. Otherwise use all five.
-For example, "council with Sol and Neon" runs exactly two reviews. Accept
-short names or exact model IDs. Keep each member on the listed provider.
+Bring in delegates to help with the user's request, usually for review
+or feedback. Use high reasoning effort. If the user's instructions name
+council members, use only those models. Accept short names or model IDs.
+Otherwise use all five. Use the listed provider for each model.
 
-| Member | Provider | Model ID | High effort option |
-| --- | --- | --- | --- |
-| Astra | codex | gpt-6.3-astra | reasoningEffort |
-| Sol | codex | gpt-6.1-sol | reasoningEffort |
-| Neon | antigravity | gemini-4-neon | thought_level |
-| Opus | antigravity | claude-opus-5-5 | thought_level |
-| Sonnet | antigravity | claude-sonnet-5-5 | thought_level |
+| Member | Provider | Model ID |
+| --- | --- | --- |
+| Astra | codex | gpt-6.3-astra |
+| Sol | codex | gpt-6.1-sol |
+| Neon | antigravity | gemini-4-neon |
+| Opus | antigravity | claude-opus-5-5 |
+| Sonnet | antigravity | claude-sonnet-5-5 |
 
-In T3 Code, check `orchestrator_capabilities` for every selected provider and
-model before starting any reviews. If the catalog omits models, search for
-any missing ID with the tool's `search` option. Check that each provider can
-run the task.
-Use the provider's exact `providerInstanceId` and model ID in `delegate_task`.
-Set the listed key to `high` in `target.options` when supported, unless the
-user specifies another effort. For example, the target for Opus is
-
-```json
-{"providerInstanceId":"antigravity","model":"claude-opus-5-5","options":{"thought_level":"high"}}
-```
-
-Elsewhere, use the host's subagent tools if they support the same routes.
-If a member is ambiguous or unavailable, identify the affected member and
-ask how to proceed. Never silently replace a model, switch providers, or
-shrink the council.
-
-## Run a round
-
-For implementation work, address outstanding PR comments, fix known issues,
-and run relevant checks before the audit. Skip fixes to code the user wants
-to discard. For review-only requests, leave the checkout unchanged.
-
-Start one fresh delegate per selected model in parallel for each round.
+In T3 Code, use `orchestrator_capabilities` to resolve the models, then
+`delegate_task` to start one delegate per model in parallel. Elsewhere, use
+the harness's subagent tools. If a selected model or its provider is
+unavailable, report it and ask how to proceed before starting. Do not substitute.
 
 Give each delegate the request and relevant context. For review or feedback,
 keep their work read-only. Collect their responses and summarize the useful
@@ -62,20 +45,8 @@ proof, and to flag low-value or redundant new tests in the diff.
 Count each full review pass as one round.
 A fresh review after fixes starts a new round.
 
-For review-only work or brainstorming, report the findings and stop.
-For implementation work, make the changes you agree with and request a
-fresh review. Respect the user's round limit. Otherwise stop when all
-blocking reviewers are satisfied or no actionable issue remains. Explain
-any unresolved objections. Never add tests or extract helpers solely to
-chase a higher score.
-
-## Report the results
-
-For code reviews, show the actual members and rounds. If the task includes
-writing or updating a PR, put the results in its description before any
-closing model and harness line. Otherwise use the final reply.
-
-Here's how to report two rounds with Sol and Neon.
+If the work ends in a pull request, put the results in the PR description.
+Put this section before the model and harness line at the end:
 
 ```markdown
 ## Council review
@@ -84,9 +55,19 @@ Rounds: 2
 
 | Delegate | Round 1 | Round 2 |
 | --- | --- | --- |
-| Sol via Codex | 8/10 | 10/10 |
-| Neon via Antigravity | 7/10 | 9/10 |
+| Claude Opus | 7/10 | 9/10 |
+| GPT Sol | 8/10 | 10/10 |
+| Gemini Pro | 7/10 | 9/10 |
 ```
 
-If a delegate gives no score, write `no score`. Report failed reviews
-separately. Never invent a score or post the table as a PR comment.
+If a delegate gives no score, write `no score`. Do not invent one.
+If the PR is open, edit the description. Do not post a comment for this.
+If there is no PR, put the same results in the final reply only.
+
+If you agree with their recommendations, make the changes and request a fresh
+review after. Continue this process until all delegates are satisfied with the
+outcome.
+
+Do not let repeated reviews result in scope creep. It is your job to fight to
+keep scope limited. Never add tests or extract helpers solely to satisfy
+optional nits or chase a higher score once real bugs are fixed.
